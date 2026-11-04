@@ -17,7 +17,7 @@
 #       git-secrets
 #   - ユーザー固有ツール … 初回ログイン時にログインユーザー自身で導入
 #       mise（ランタイム/CLI のバージョン管理。宣言は /etc/mise/config.toml）
-#         -> node, uv, codex, playwright-cli
+#         -> node, uv, codex, bee, playwright-cli
 #       playwright 用 Chromium, Claude Code (公式installer), OpenCode (公式installer),
 #       Kiro CLI (zip),
 #       neovim 設定 (bigdragon0610/nvim-config を clone + sandbox 専用の上書き)
@@ -77,6 +77,8 @@ write_files:
       node = "lts"
       uv = "latest"
       "npm:@openai/codex" = "latest"
+      # Backlog CLI（Codex CLI / OpenCode から課題・コメントを取得）
+      "npm:@nulab/bee" = "latest"
       # orbstack-playwright-vnc / procedure-doc Skill が前提とするバージョン
       "npm:@playwright/cli" = "0.1.15"
       # neovim の ts_ls 用。TypeScript 7（Go 版）は tsserver を持たず

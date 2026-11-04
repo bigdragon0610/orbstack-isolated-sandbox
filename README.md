@@ -169,6 +169,7 @@ Skill（`bigdragon0610/agent-skills`）の作業に必要なものと、開発�
 | orbstack-playwright-vnc | xvfb, x11vnc, xdotool, x11-utils, openssl, playwright-cli + Chromium | apt / mise |
 | drawio | draw.io Desktop（`/opt/drawio`、ラッパー `/usr/local/bin/drawio`）, GTK/NSS 等の実行ライブラリ | AppImage を展開（SHA256 で検証） / apt |
 | line-stamp-production | imagemagick, fonts-noto-cjk | apt |
+| Backlog | bee CLI（`@nulab/bee`） | mise |
 | Node / Python ツール | node (LTS), uv, codex, playwright-cli | mise |
 | エディタ | neovim, typescript 6, typescript-language-server | apt / mise |
 | Codex のサンドボックス | bubblewrap | apt |
@@ -184,6 +185,7 @@ Node や npm 製 CLI は [mise](https://mise.jdx.dev/) で管理する（Volta �
 node = "lts"
 uv = "latest"
 "npm:@openai/codex" = "latest"
+"npm:@nulab/bee" = "latest"
 "npm:@playwright/cli" = "0.1.15"
 "npm:typescript" = "6"
 "npm:typescript-language-server" = "latest"
@@ -338,6 +340,7 @@ orb restart sandbox
 
 ツールは導入されるが、認証・認証情報の設定は手動で行う。
 
+- **Backlog（bee CLI）**: 新規マシンの初回ログイン時に mise で自動導入される。API キーは構築設定に含めず、sandbox 内で `bee auth login` を実行して設定する。Codex CLI / OpenCode からは `bee issue view PROJECT-123 --comments` で課題本文とコメントを取得できる。
 - **AWS**: `aws configure`、SSO、または環境変数で設定（隔離マシンには Mac の `~/.aws` は共有されない）。
 - **Kiro CLI / Claude Code**: 初回実行時にブラウザでの認証へ誘導される（隔離マシンでもインターネット経由の認証は可能）。
 - mise で入れたツールが PATH に反映されない場合は一度ログインし直すか、`source ~/.bashrc` を実行する。
