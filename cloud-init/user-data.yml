@@ -17,7 +17,7 @@
 #       git-secrets
 #   - ユーザー固有ツール … 初回ログイン時にログインユーザー自身で導入
 #       mise（ランタイム/CLI のバージョン管理。宣言は /etc/mise/config.toml）
-#         -> node, uv, codex, bee, playwright-cli
+#         -> node, uv, codex, bee, playwright-cli, sakana, agy
 #       playwright 用 Chromium, Claude Code (公式installer), OpenCode (公式installer),
 #       Kiro CLI (zip),
 #       neovim 設定 (bigdragon0610/nvim-config を clone + sandbox 専用の上書き)
@@ -85,6 +85,17 @@ write_files:
       # typescript-language-server が使えないため 6 系に固定する
       "npm:typescript" = "6"
       "npm:typescript-language-server" = "latest"
+      agy = "latest"
+
+      [tools."http:sakana"]
+      version = "latest"
+      version_list_url = "https://dl.code.sakana.ai/cli/feeds/stable"
+      url = "https://dl.code.sakana.ai/cli/v1/linux-__SAKANA_ARCH__/{{ version }}/sakana.tar.gz"
+      checksum_url = "https://dl.code.sakana.ai/cli/v1/linux-__SAKANA_ARCH__/{{ version }}/sakana.tar.gz.sha256"
+
+      [env]
+      SAKANA_DISABLE_AUTOUPDATE = "1"
+      AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 
   # --- 初回ログイン時にユーザー固有ツールを導入する本体 --------------------
   - path: /usr/local/sbin/user-setup.sh
@@ -418,6 +429,8 @@ write_files:
         x86_64|amd64)  UNAME_ARCH=x86_64 ;;
         *)             UNAME_ARCH="$(uname -m)" ;;
       esac
+
+      sed -i "s/__SAKANA_ARCH__/$UNAME_ARCH/g" /etc/mise/config.toml
 
       # GitHub の最新リリースタグを返す（API のレート制限を避けて /releases/latest のリダイレクトを使う）
       latest_tag() {

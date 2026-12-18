@@ -173,6 +173,7 @@ Skill（`bigdragon0610/agent-skills`）の作業に必要なものと、開発�
 | Node / Python ツール | node (LTS), uv, codex, playwright-cli | mise |
 | エディタ | neovim, typescript 6, typescript-language-server | apt / mise |
 | Codex のサンドボックス | bubblewrap | apt |
+| エージェント | Sakana CLI（`sakana`）, Antigravity CLI（`agy`） | mise |
 | エージェント | Claude Code, Kiro CLI, OpenCode | 公式インストーラ |
 | AWS / コンテナ | AWS CLI v2, Docker Engine, git-secrets | 公式 zip / 公式 apt / make install |
 
@@ -189,8 +190,21 @@ uv = "latest"
 "npm:@playwright/cli" = "0.1.15"
 "npm:typescript" = "6"
 "npm:typescript-language-server" = "latest"
+agy = "latest"
+
+[tools."http:sakana"]
+version = "latest"
+version_list_url = "https://dl.code.sakana.ai/cli/feeds/stable"
+url = "https://dl.code.sakana.ai/cli/v1/linux-aarch64/{{ version }}/sakana.tar.gz"
+checksum_url = "https://dl.code.sakana.ai/cli/v1/linux-aarch64/{{ version }}/sakana.tar.gz.sha256"
+
+[env]
+SAKANA_DISABLE_AUTOUPDATE = "1"
+AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 ```
 
+- 上記は Linux ARM64 の例。cloud-init が Sakana CLI の配布 URL を CPU に合わせて設定し、mise がダウンロード時に SHA-256 を検証する。
+- Sakana CLI と Antigravity CLI は自動更新を無効にし、`mise upgrade http:sakana agy` で更新する。
 - 何が入っているかは `mise ls` で確認できる（宣言元のファイルも表示される）。
 - 個人的に足すツールは `mise use -g <tool>` で `~/.config/mise/config.toml` に書かれ、system 側の宣言を上書きする。
 - プロジェクト固有のバージョンはリポジトリの `mise.toml`（または `.nvmrc` 等）で指定する。
