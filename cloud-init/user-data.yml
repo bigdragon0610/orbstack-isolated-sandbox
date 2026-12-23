@@ -53,6 +53,10 @@ packages:
   # --- line-stamp-production: 画像加工と日本語フォント ---
   - imagemagick
   - fonts-noto-cjk
+  # --- Office 文書（xlsx / docx）の PDF 変換とプレビュー ---
+  - libreoffice-calc-nogui
+  - libreoffice-writer-nogui
+  - poppler-utils
   # --- orbstack-playwright-vnc: 仮想ディスプレイと VNC ---
   - xvfb
   - x11vnc

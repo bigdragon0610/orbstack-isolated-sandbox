@@ -166,6 +166,7 @@ Skill（`bigdragon0610/agent-skills`）の作業に必要なものと、開発�
 | GitHub（github-pr-attachment ほか） | gh | 公式 apt リポジトリ |
 | Markdown 閲覧 | mo（k1LoW/mo） | GitHub Release の .deb（checksums.txt で検証） |
 | procedure-doc | pandoc, playwright-cli + Chromium | apt / mise |
+| Office 文書の確認 | libreoffice-calc-nogui, libreoffice-writer-nogui, poppler-utils | apt |
 | orbstack-playwright-vnc | xvfb, x11vnc, xdotool, x11-utils, openssl, playwright-cli + Chromium | apt / mise |
 | drawio | draw.io Desktop（`/opt/drawio`、ラッパー `/usr/local/bin/drawio`）, GTK/NSS 等の実行ライブラリ | AppImage を展開（SHA256 で検証） / apt |
 | line-stamp-production | imagemagick, fonts-noto-cjk | apt |
