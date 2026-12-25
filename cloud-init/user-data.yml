@@ -102,6 +102,10 @@ write_files:
       SAKANA_DISABLE_AUTOUPDATE = "1"
       AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 
+      [settings]
+      # プロジェクトの .nvmrc / .node-version で Node の版を切り替える（Mac と同じ）
+      idiomatic_version_file_enable_tools = ["node"]
+
   # --- 初回ログイン時にユーザー固有ツールを導入する本体 --------------------
   - path: /usr/local/sbin/user-setup.sh
     permissions: '0755'
