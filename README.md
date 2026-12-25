@@ -172,7 +172,7 @@ Skill（`bigdragon0610/agent-skills`）の作業に必要なものと、開発�
 | line-stamp-production | imagemagick, fonts-noto-cjk | apt |
 | Backlog | bee CLI（`@nulab/bee`） | mise |
 | Node / Python ツール | node (LTS), uv, codex, playwright-cli | mise |
-| エディタ | neovim, typescript 6, typescript-language-server | apt / mise |
+| エディタ | neovim, typescript, typescript-language-server | apt / mise |
 | Codex のサンドボックス | bubblewrap | apt |
 | エージェント | Sakana CLI（`sakana`）, Antigravity CLI（`agy`） | mise |
 | エージェント | Claude Code, Kiro CLI, OpenCode | 公式インストーラ |
@@ -188,8 +188,8 @@ node = "lts"
 uv = "latest"
 "npm:@openai/codex" = "latest"
 "npm:@nulab/bee" = "latest"
-"npm:@playwright/cli" = "0.1.15"
-"npm:typescript" = "6"
+"npm:@playwright/cli" = "latest"
+"npm:typescript" = "latest"
 "npm:typescript-language-server" = "latest"
 agy = "latest"
 
@@ -229,7 +229,7 @@ AGY_CLI_DISABLE_AUTO_UPDATE = "true"
 | `zz-sandbox-lsp.lua` | mise で入れた typescript の tsserver の場所を `ts_ls` に教える |
 | `zz-sandbox-image.lua` | image.nvim の不具合回避。`nvim .` で開いて `:q` すると、置き換え済みのバッファに対する BufEnter で `Invalid buffer id` が出るため、無効なバッファでは image.nvim の autocmd を実行しない |
 
-TypeScript 7（Go 版）は tsserver を同梱せず typescript-language-server が使えないため、6 系に固定している。
+typescript は最新版に追従させている。TypeScript 7（Go 版）は tsserver を同梱しないため、`zz-sandbox-lsp.lua` は何もせず、`ts_ls`（typescript-language-server）は動かない。sandbox の neovim では TypeScript を書かない前提にしている。
 `img-clip.nvim`（クリップボード画像の貼り付け）は、隔離下で Mac のクリップボードを読めないため sandbox では動かない。
 
 ## シェルのプロンプト
