@@ -83,8 +83,9 @@ write_files:
       "npm:@openai/codex" = "latest"
       # Backlog CLI（Codex CLI / OpenCode から課題・コメントを取得）
       "npm:@nulab/bee" = "latest"
-      # orbstack-playwright-vnc / procedure-doc Skill が前提とするバージョン
-      "npm:@playwright/cli" = "0.1.15"
+      # orbstack-playwright-vnc / procedure-doc Skill が使う。最新版に追従させ、
+      # Skill の記述とずれたら Skill 側を直す
+      "npm:@playwright/cli" = "latest"
       # neovim の ts_ls 用。TypeScript 7（Go 版）は tsserver を持たず
       # typescript-language-server が使えないため 6 系に固定する
       "npm:typescript" = "6"
