@@ -86,9 +86,9 @@ write_files:
       # orbstack-playwright-vnc / procedure-doc Skill が使う。最新版に追従させ、
       # Skill の記述とずれたら Skill 側を直す
       "npm:@playwright/cli" = "latest"
-      # neovim の ts_ls 用。TypeScript 7（Go 版）は tsserver を持たず
-      # typescript-language-server が使えないため 6 系に固定する
-      "npm:typescript" = "6"
+      # 最新版に追従させる。TypeScript 7（Go 版）は tsserver を持たないため、
+      # neovim の ts_ls（typescript-language-server）は動かない（sandbox の neovim では TS を書かない）
+      "npm:typescript" = "latest"
       "npm:typescript-language-server" = "latest"
       agy = "latest"
 
