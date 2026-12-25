@@ -272,6 +272,16 @@ infocmp -x "$TERM" | orb run -m sandbox tic -x -
 
 詳細は [OrbStack Cloud-init ドキュメント](https://docs.orbstack.dev/machines/cloud-init) および [cloud-init 公式ドキュメント](https://cloudinit.readthedocs.io/en/latest/) を参照。
 
+## apt の手動更新
+
+手動の `apt upgrade` / `full-upgrade` / `dist-upgrade` / `safe-upgrade` は、Ubuntu 公式リポジトリを 24 時間前の状態で更新する。mise が公開から 24 時間未満の版を入れないのと同じく、公開直後の更新を避けるため。cloud-init が入れる `/usr/local/bin/apt` が `/usr/bin/apt` を包み、[Ubuntu のスナップショット](https://snapshot.ubuntu.com/)を指定して `apt update` と upgrade を行う。`sudo` の `secure_path` でも `/usr/local/bin` が先に来るため、`sudo apt upgrade` もこの経路を通る。
+
+- 対象は root で実行した `apt` の upgrade 系だけ。`apt install`、`apt-get`、`-s`（シミュレーション）や `--help`、`--snapshot` を自分で指定したときはそのまま `/usr/bin/apt` に渡す。
+- スナップショットを取得できないときは、何も更新せずにエラーで止まる。
+- スナップショットの一覧は通常の一覧とは別ファイルに保存されるため、unattended-upgrades が使う一覧は変わらない。セキュリティ更新はこれまで通り即時に入る。
+- Docker と gh の外部リポジトリはスナップショットに対応していないため、最新が入る。
+- 待たずに上げたいときは `/usr/bin/apt` を直接使う。
+
 ## Docker
 
 サンドボックス内に **Docker Engine**（+ Compose / Buildx プラグイン）を公式 apt リポジトリから導入する。Mac 側の Docker Desktop や OrbStack の Docker とは別インスタンスで、イメージもコンテナもこのマシン内で完結する。
