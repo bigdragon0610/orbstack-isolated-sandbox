@@ -419,7 +419,8 @@ write_files:
     permissions: '0755'
     content: |
       #!/usr/bin/env bash
-      # 手動の apt upgrade / full-upgrade だけ、Ubuntu 公式リポジトリを 24 時間前のスナップショットで更新する。
+      # 手動の apt の upgrade 系（upgrade / full-upgrade / dist-upgrade / safe-upgrade）だけ、
+      # Ubuntu 公式リポジトリを 24 時間前のスナップショットで更新する。
       # unattended-upgrades（セキュリティ更新）は apt-get / python-apt を使うため対象外で、これまで通り即時に入る。
       # Docker・gh の外部リポジトリはスナップショットに対応していないため、最新が入る。
       # 待たずに上げたいときは /usr/bin/apt を直接使う。
@@ -428,34 +429,43 @@ write_files:
       APT=/usr/bin/apt
       AGE="24 hours ago"
 
-      # 最初の非オプション引数をサブコマンドとみなす（-o / -c / -t は値を取る）
+      # root でなければ更新できないので、そのまま渡す（root でない -s などを今まで通り動かす）
+      [ "$(id -u)" -eq 0 ] || exec "$APT" "$@"
+
+      # 利用者がスナップショットを指定したらそれに従う。シミュレーションとヘルプも素通しする
+      for a in "$@"; do
+        case "$a" in
+          --snapshot|--snapshot=*|-S|-S?*) exec "$APT" "$@" ;;
+          -s|--simulate|--just-print|--dry-run|--recon|--no-act|-h|--help) exec "$APT" "$@" ;;
+        esac
+      done
+
+      # 最初の非オプション引数をサブコマンドとみなす（値を別の引数で取るオプションは値も読み飛ばす）
       cmd=""
       skip=0
       for a in "$@"; do
         if [ "$skip" -eq 1 ]; then skip=0; continue; fi
         case "$a" in
-          -o|-c|-t) skip=1 ;;
-          --snapshot|--snapshot=*|-S) exec "$APT" "$@" ;;
+          -o|-c|-t|-a|-P|--option|--config-file|--target-release|--host-architecture|--build-profiles|--with-source)
+            skip=1 ;;
+          --) ;;
           -*) ;;
           *) cmd="$a"; break ;;
         esac
       done
 
       case "$cmd" in
-        upgrade|full-upgrade|dist-upgrade) ;;
+        upgrade|full-upgrade|dist-upgrade|safe-upgrade) ;;
         *) exec "$APT" "$@" ;;
       esac
 
       snap="$(date -u -d "$AGE" +%Y%m%dT%H%M%SZ)"
       echo "apt: Ubuntu 公式リポジトリは ${snap} 時点（24 時間前）のスナップショットで更新します" >&2
-      "$APT" update --snapshot "$snap"
-      status=0
-      "$APT" "$@" --snapshot "$snap" || status=$?
-      # 一覧を最新に戻す。スナップショットの一覧のままだと、後の apt install で
-      # 既に差し替えられた版を取りに行き 404 になることがある。
-      echo "apt: パッケージ一覧を最新に戻します" >&2
-      /usr/bin/apt-get update -qq || true
-      exit "$status"
+      # スナップショットを取得できなければ、何も更新せずに成功扱いになるので止める
+      "$APT" --snapshot "$snap" --error-on=any update
+      # スナップショットの一覧は通常の一覧とは別ファイルに保存されるため、
+      # unattended-upgrades や後の apt install が使う一覧はこの操作で変わらない
+      exec "$APT" --snapshot "$snap" "$@"
 
   - path: /usr/local/bin/drawio
     permissions: '0755'
