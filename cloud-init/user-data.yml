@@ -413,6 +413,50 @@ write_files:
         "$HOME/.config/opencode/skills"
       "$DEST/scripts/link.sh"
 
+  # --- 手動の apt upgrade を 24 時間前のスナップショットで行う -------------------
+  # /usr/bin/apt より先に PATH（sudo の secure_path も）に入る /usr/local/bin で包む。
+  - path: /usr/local/bin/apt
+    permissions: '0755'
+    content: |
+      #!/usr/bin/env bash
+      # 手動の apt upgrade / full-upgrade だけ、Ubuntu 公式リポジトリを 24 時間前のスナップショットで更新する。
+      # unattended-upgrades（セキュリティ更新）は apt-get / python-apt を使うため対象外で、これまで通り即時に入る。
+      # Docker・gh の外部リポジトリはスナップショットに対応していないため、最新が入る。
+      # 待たずに上げたいときは /usr/bin/apt を直接使う。
+      set -euo pipefail
+
+      APT=/usr/bin/apt
+      AGE="24 hours ago"
+
+      # 最初の非オプション引数をサブコマンドとみなす（-o / -c / -t は値を取る）
+      cmd=""
+      skip=0
+      for a in "$@"; do
+        if [ "$skip" -eq 1 ]; then skip=0; continue; fi
+        case "$a" in
+          -o|-c|-t) skip=1 ;;
+          --snapshot|--snapshot=*|-S) exec "$APT" "$@" ;;
+          -*) ;;
+          *) cmd="$a"; break ;;
+        esac
+      done
+
+      case "$cmd" in
+        upgrade|full-upgrade|dist-upgrade) ;;
+        *) exec "$APT" "$@" ;;
+      esac
+
+      snap="$(date -u -d "$AGE" +%Y%m%dT%H%M%SZ)"
+      echo "apt: Ubuntu 公式リポジトリは ${snap} 時点（24 時間前）のスナップショットで更新します" >&2
+      "$APT" update --snapshot "$snap"
+      status=0
+      "$APT" "$@" --snapshot "$snap" || status=$?
+      # 一覧を最新に戻す。スナップショットの一覧のままだと、後の apt install で
+      # 既に差し替えられた版を取りに行き 404 になることがある。
+      echo "apt: パッケージ一覧を最新に戻します" >&2
+      /usr/bin/apt-get update -qq || true
+      exit "$status"
+
   - path: /usr/local/bin/drawio
     permissions: '0755'
     content: |
