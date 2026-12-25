@@ -202,7 +202,12 @@ checksum_url = "https://dl.code.sakana.ai/cli/v1/linux-aarch64/{{ version }}/sak
 [env]
 SAKANA_DISABLE_AUTOUPDATE = "1"
 AGY_CLI_DISABLE_AUTO_UPDATE = "true"
+
+[settings]
+idiomatic_version_file_enable_tools = ["node"]
 ```
+
+プロジェクトに `.nvmrc` / `.node-version` があれば、その版の Node を使う（Mac と同じ）。指定された版が未導入なら、そのディレクトリで `mise install node` を実行する。
 
 - 上記は Linux ARM64 の例。cloud-init が Sakana CLI の配布 URL を CPU に合わせて設定し、mise がダウンロード時に SHA-256 を検証する。
 - Sakana CLI と Antigravity CLI は自動更新を無効にし、`mise upgrade http:sakana agy` で更新する。
